@@ -21,6 +21,9 @@ type CreateOAuth2DoreamonHandlerConfig struct {
 	ClientID        string
 	ClientSecret    string
 	RedirectURI     string
+	// BaseURL is the base url of the doreamon login site,
+	// default: https://login.zcorky.com
+	BaseURL string
 }
 
 type VerifyUserConfig struct {
@@ -64,6 +67,7 @@ func CreateOAuth2DoreamonHandler(cfg *CreateOAuth2DoreamonHandlerConfig) func(
 		RedirectURI:  cfg.RedirectURI,
 		Scope:        "user,email",
 		Version:      "2",
+		BaseURL:      cfg.BaseURL,
 	})
 	if err != nil {
 		panic(err)

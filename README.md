@@ -233,6 +233,56 @@ e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
 })
 ```
 
+### Doreamon login site base url
+
+`doreamon` defaults to the public login site `https://login.zcorky.com`. For a private
+deployment, set `BaseURL` and the whole login flow follows it — every endpoint is derived
+from the base url, so nothing else has to be configured:
+
+| endpoint | url |
+| --- | --- |
+| authorize | `{base}/v2/authorize` (`{base}/authorize` without `Version`) |
+| token | `{base}/token` |
+| userinfo | `{base}/user` |
+| logout | `{base}/v2/logout` (`{base}/logout` without `Version`) |
+| register | `{base}/register` |
+
+```go
+client, err := doreamon.New(&doreamon.DoreamonConfig{
+	ClientID:     "your-client-id",
+	ClientSecret: "your-client-secret",
+	RedirectURI:  "https://your-app.example.com/login/doreamon/callback",
+	Version:      "v2",
+	// optional, default: https://login.zcorky.com
+	BaseURL:      "https://login.yss.example.com",
+})
+```
+
+`BaseURL` must be an absolute `http(s)` url without query, fragment or user info, and a
+trailing `/` is trimmed. An invalid base url makes `doreamon.New` / `oauth2/create.Create`
+return an error instead of silently falling back to the public site.
+
+`doreamon.NewConfig` can also be used when the raw `*oauth2.Config` is needed, for example
+to register the provider:
+
+```go
+config, err := doreamon.NewConfig(&doreamon.DoreamonConfig{
+	ClientID:     "your-client-id",
+	ClientSecret: "your-client-secret",
+	RedirectURI:  "https://your-app.example.com/login/doreamon/callback",
+	Version:      "v2",
+	BaseURL:      "https://login.yss.example.com",
+})
+if err != nil {
+	panic(err)
+}
+
+// the derived config can be registered and reused by provider name
+if err := oauth2.Register("doreamon", config); err != nil {
+	panic(err)
+}
+```
+
 ### Example 2: Support multiple oauth2 providers: github, wechat, gitee, doreamon
 
 ```go

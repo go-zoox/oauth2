@@ -25,6 +25,7 @@ func Create(provider string, cfg *oauth2.Config) (oauth2.Client, error) {
 			RedirectURI:  cfg.RedirectURI,
 			Scope:        cfg.Scope,
 			Version:      "v2",
+			BaseURL:      cfg.BaseURL,
 		})
 	case "github":
 		return github.New(&github.GitHubConfig{
