@@ -5,32 +5,31 @@ on:
     # branches: [ master ]
     tags:
       - v*
+  workflow_dispatch:
 
 jobs:
   ci:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
       - name: Set up Go
-        uses: actions/setup-go@v2
+        uses: actions/setup-go@v5
         with:
-          go-version: 1.19
+          go-version: "1.25"
 
       - name: install deps
         run: |
-          go mod tidy
-          go install golang.org/x/tools/cmd/goimports@latest
-          go install golang.org/x/lint/golint@latest
-          go install github.com/mattn/goveralls@latest
+          go mod download
+          go install golang.org/x/tools/cmd/goimports@v0.24.0
+          go install github.com/mattn/goveralls@v0.0.12
 
       - name: static analysis
         run: |
-          golint -set_exit_status
-          go vet
+          go vet ./...
           test -z "$(goimports -l .)"
 
       - name: Test
-        run: goveralls -service=github
+        run: goveralls -service=github -covermode=atomic
         env:
           COVERALLS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
